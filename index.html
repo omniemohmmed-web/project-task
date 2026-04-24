@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omnia Mohamed | Immersive Frontend Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #000000;
+            --accent: #ffffff;
+            --primary: #4f46e5;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--accent);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        .font-header { font-family: 'Syncopate', sans-serif; }
+
+        /* Cinematic Background */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        /* Smooth Scroll (Lenis) */
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto; }
+        .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+        .lenis.lenis-stopped { overflow: hidden; }
+
+        /* Immersive Nav */
+        .nav-link {
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            font-weight: 700;
+            opacity: 0.5;
+            transition: opacity 0.4s ease;
+        }
+        .nav-link:hover { opacity: 1; }
+
+        /* Hero Text Animation */
+        .hero-title {
+            font-size: clamp(3rem, 15vw, 12rem);
+            line-height: 0.9;
+            letter-spacing: -0.05em;
+        }
+
+        /* Project Showcase */
+        .project-section {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .project-container {
+            width: 80%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .project-media {
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            aspect-ratio: 4/5;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.5);
+        }
+
+        .project-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1.2s cubic-bezier(0.2, 1, 0.3, 1);
+        }
+
+        .project-section:hover .project-media img {
+            transform: scale(1.1);
+        }
+
+        /* Magnetic Button */
+        .magnetic-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 180px;
+            height: 180px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+
+        .magnetic-btn:hover {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+
+        /* Cursor Follower */
+        #cursor {
+            width: 10px;
+            height: 10px;
+            background: #fff;
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: difference;
+            transition: transform 0.1s ease;
+        }
+
+        .text-outline {
+            -webkit-text-stroke: 1px rgba(255,255,255,0.3);
+            color: transparent;
+        }
+
+        /* Grid Background Effect */
+        .bg-grid {
+            background-size: 100px 100px;
+            background-image: linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+        }
+
+        @media (max-width: 768px) {
+            .project-container { grid-template-columns: 1fr; gap: 2rem; }
+            .project-media { aspect-ratio: 16/9; }
+        }
+    </style>
+</head>
+<body class="bg-grid">
+
+    <div id="cursor"></div>
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 w-full z-[100] p-8 md:p-12 flex justify-between items-center">
+        <div class="font-header text-xl font-bold tracking-tighter">O.M</div>
+        <nav class="hidden md:flex gap-12">
+            <a href="#work" class="nav-link">Work</a>
+            <a href="#about" class="nav-link">About</a>
+            <a href="#contact" class="nav-link">Contact</a>
+        </nav>
+        <div class="text-[0.6rem] tracking-[0.4em] uppercase font-bold text-white/40">© 2026 OMNIA</div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex flex-col justify-center px-8 md:px-24">
+        <div class="space-y-4 mb-12">
+            <div class="h-px bg-white/20 w-24"></div>
+            <p class="text-[0.7rem] uppercase tracking-[0.5em] font-bold text-white/50">Frontend Design Engineer</p>
+        </div>
+        <h1 class="font-header hero-title font-bold">
+            <span class="block overflow-hidden"><span class="reveal-text">OMNIA</span></span>
+            <span class="block overflow-hidden"><span class="reveal-text text-outline">MOHAMED</span></span>
+        </h1>
+        <div class="mt-20 flex justify-between items-end">
+            <p class="max-w-md text-lg font-light text-white/60 leading-relaxed">
+                Specializing in the intersection of design and engineering. I build digital products that evoke emotion and drive results.
+            </p>
+            <div class="hidden lg:block text-right">
+                <p class="text-xs uppercase tracking-widest text-white/30 mb-2">Based in</p>
+                <p class="font-header text-sm">BENHA, EGYPT</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Work Showcase -->
+    <section id="work" class="py-40">
+        <div class="px-8 md:px-24 mb-32">
+            <h2 class="font-header text-6xl md:text-9xl font-bold opacity-10 leading-none">WORKS</h2>
+        </div>
+
+        <!-- Project 1 -->
+        <div class="project-section">
+            <div class="project-container">
+                <div class="project-media">
+                    <img src="https://images.unsplash.com/photo-1484480974693-6ca0a78fb36b?q=80&w=2072&auto=format&fit=crop" alt="Master Your Day">
+                </div>
+                <div class="project-info space-y-8">
+                    <p class="text-xs font-bold tracking-[0.4em] text-white/40 uppercase">Productivity Engineering</p>
+                    <h3 class="font-header text-5xl md:text-7xl font-bold leading-tight">MASTER YOUR DAY</h3>
+                    <p class="text-white/60 text-lg leading-relaxed">
+                        A performance-driven task engine designed for the high-achiever. Built with React and optimized for ultra-low latency interactions.
+                    </p>
+                    <a href="https://69e92b051c83ff6e3c674800--soft-biscuit-12f887.netlify.app/" target="_blank" class="magnetic-btn group">
+                        <span class="text-xs font-bold uppercase tracking-widest">Explore</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project 2 -->
+        <div class="project-section">
+            <div class="project-container">
+                <div class="project-info space-y-8 text-right md:order-1 order-2">
+                    <p class="text-xs font-bold tracking-[0.4em] text-white/40 uppercase">E-Commerce Experience</p>
+                    <h3 class="font-header text-5xl md:text-7xl font-bold leading-tight uppercase">Family <br/> Bakery</h3>
+                    <p class="text-white/60 text-lg leading-relaxed ml-auto">
+                        Transforming a traditional family business into a digital powerhouse. A warm, aesthetic storefront built for scale.
+                    </p>
+                    <a href="https://69e923e2cb5ad143b02a6eca--fancy-chebakia-a7c9bd.netlify.app/" target="_blank" class="magnetic-btn group ml-auto">
+                        <span class="text-xs font-bold uppercase tracking-widest">View Live</span>
+                    </a>
+                </div>
+                <div class="project-media md:order-2 order-1">
+                    <img src="https://images.unsplash.com/photo-1509440159596-0249088772ff?q=80&w=2072&auto=format&fit=crop" alt="Family Bakery">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-40 px-8 md:px-24 flex flex-col items-center text-center">
+        <div class="max-w-4xl space-y-16">
+            <h2 class="font-header text-4xl md:text-7xl font-bold leading-tight">
+                "Code is the canvas, and <span class="text-outline">design is the soul.</span>"
+            </h2>
+            <p class="text-xl md:text-3xl font-light text-white/50 leading-relaxed">
+                I am a student of Computer Science at Benha National University, obsessed with the details that turn a good interface into a <span class="text-white">masterpiece</span>.
+            </p>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-40 flex flex-col items-center justify-center bg-white text-black min-h-screen rounded-t-[50px] md:rounded-t-[100px]">
+        <div class="text-center space-y-12">
+            <p class="text-xs font-bold tracking-[0.5em] uppercase opacity-50">Have a vision?</p>
+            <h2 class="font-header text-5xl md:text-[10rem] font-bold tracking-tighter leading-none">
+                LET'S TALK
+            </h2>
+            <div class="flex flex-col md:flex-row gap-8 items-center justify-center pt-20">
+                <a href="mailto:omniemohmmed@gmail.com" class="text-2xl md:text-4xl font-bold underline underline-offset-8">omniemohmmed@gmail.com</a>
+                <div class="flex gap-8">
+                    <a href="https://github.com/omniemohmmed-web" target="_blank" class="text-xl font-bold opacity-50 hover:opacity-100 transition-opacity">GITHUB</a>
+                    <a href="#" class="text-xl font-bold opacity-50 hover:opacity-100 transition-opacity">LINKEDIN</a>
+                </div>
+            </div>
+        </div>
+        <footer class="absolute bottom-12 w-full text-center text-[0.6rem] font-bold tracking-[0.4em] opacity-30">
+            © 2026 OMNIA MOHAMED / SENIOR DESIGN ENGINEER
+        </footer>
+    </section>
+
+    <script>
+        // Initialize Lenis Smooth Scroll
+        const lenis = new Lenis();
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+        requestAnimationFrame(raf);
+
+        // Lucide Icons
+        lucide.createIcons();
+
+        // Custom Cursor
+        const cursor = document.getElementById('cursor');
+        window.addEventListener('mousemove', (e) => {
+            gsap.to(cursor, {
+                x: e.clientX,
+                y: e.clientY,
+                duration: 0.1,
+                ease: "power2.out"
+            });
+        });
+
+        // Hover Effects for Links
+        document.querySelectorAll('a, button').forEach(el => {
+            el.addEventListener('mouseenter', () => gsap.to(cursor, { scale: 4 }));
+            el.addEventListener('mouseleave', () => gsap.to(cursor, { scale: 1 }));
+        });
+
+        // GSAP Animations
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero Text Reveal
+        gsap.from(".reveal-text", {
+            y: "100%",
+            duration: 1.5,
+            ease: "power4.out",
+            stagger: 0.2,
+            delay: 0.5
+        });
+
+        // Scroll Reveal for Project Titles
+        gsap.utils.toArray('.project-section').forEach(section => {
+            const title = section.querySelector('h3');
+            const media = section.querySelector('.project-media');
+            
+            gsap.from(title, {
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top 80%",
+                },
+                y: 100,
+                opacity: 0,
+                duration: 1,
+                ease: "power3.out"
+            });
+
+            gsap.from(media, {
+                scrollTrigger: {
+                    trigger: section,
+                    start: "top 80%",
+                },
+                x: section.querySelector('.project-info').classList.contains('text-right') ? 100 : -100,
+                opacity: 0,
+                duration: 1.2,
+                ease: "power3.out"
+            });
+        });
+
+        // Magnetic Button Effect
+        document.querySelectorAll('.magnetic-btn').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                
+                gsap.to(btn, {
+                    x: x * 0.3,
+                    y: y * 0.3,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+                
+                gsap.to(btn.querySelector('span'), {
+                    x: x * 0.1,
+                    y: y * 0.1,
+                    duration: 0.3,
+                    ease: "power2.out"
+                });
+            });
+            
+            btn.addEventListener('mouseleave', () => {
+                gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" });
+                gsap.to(btn.querySelector('span'), { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.3)" });
+            });
+        });
+
+        // Dynamic Canvas Background
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function initCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            particles = [];
+            for(let i = 0; i < 50; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 2 + 1,
+                    speedX: Math.random() * 0.5 - 0.25,
+                    speedY: Math.random() * 0.5 - 0.25,
+                    alpha: Math.random() * 0.5 + 0.2
+                });
+            }
+        }
+
+        function animateCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                
+                if(p.x < 0) p.x = canvas.width;
+                if(p.x > canvas.width) p.x = 0;
+                if(p.y < 0) p.y = canvas.height;
+                if(p.y > canvas.height) p.y = 0;
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 255, 255, ${p.alpha})`;
+                ctx.fill();
+            });
+            requestAnimationFrame(animateCanvas);
+        }
+
+        window.addEventListener('resize', initCanvas);
+        initCanvas();
+        animateCanvas();
+
+    </script>
+</body>
+</html>
